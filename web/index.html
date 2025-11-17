@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨境电商示例站</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__content">
+      <p class="hero__eyebrow">Cross-border Commerce</p>
+      <h1>跨境电商个人站框架</h1>
+      <p class="hero__subtitle">快速展示商品、支持购物车、结算及收藏的基础版本。</p>
+      <div class="hero__actions">
+        <button class="btn" id="cta-shop">立即选购</button>
+        <button class="btn btn--ghost" id="cta-favorites">查看收藏</button>
+      </div>
+    </div>
+    <div class="hero__metrics">
+      <div class="metric">
+        <span class="metric__label">本地库存</span>
+        <strong class="metric__value" id="metric-stock">0</strong>
+      </div>
+      <div class="metric">
+        <span class="metric__label">购物车</span>
+        <strong class="metric__value" id="metric-cart">0</strong>
+      </div>
+      <div class="metric">
+        <span class="metric__label">收藏夹</span>
+        <strong class="metric__value" id="metric-fav">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel__head">
+        <div>
+          <p class="eyebrow">产品列表</p>
+          <h2>跨境商品</h2>
+          <p class="muted">支持多币种标价、标签和快速操作。</p>
+        </div>
+        <div class="filters">
+          <input type="search" id="search" placeholder="搜索商品..." />
+          <select id="sort">
+            <option value="default">排序</option>
+            <option value="price">价格</option>
+            <option value="rating">评分</option>
+          </select>
+        </div>
+      </div>
+      <div class="product-grid" id="product-list"></div>
+    </section>
+
+    <aside class="panel panel--stack">
+      <div class="panel__head">
+        <div>
+          <p class="eyebrow">购物车</p>
+          <h2>Cart</h2>
+        </div>
+        <button class="link" id="clear-cart">清空</button>
+      </div>
+      <div class="cart" id="cart"></div>
+      <div class="divider"></div>
+      <div class="panel__head">
+        <div>
+          <p class="eyebrow">收藏夹</p>
+          <h2>Favorites</h2>
+        </div>
+        <button class="link" id="clear-fav">清空</button>
+      </div>
+      <div class="favorites" id="favorites"></div>
+    </aside>
+  </main>
+
+  <section class="checkout">
+    <div class="checkout__details">
+      <div>
+        <p class="eyebrow">结算</p>
+        <h2>订单汇总</h2>
+        <p class="muted">可扩展添加收件人信息、物流方式、发票等。</p>
+      </div>
+      <div class="checkout__stats">
+        <div>
+          <p class="muted">商品数量</p>
+          <strong id="summary-count">0</strong>
+        </div>
+        <div>
+          <p class="muted">合计</p>
+          <strong id="summary-total">$0</strong>
+        </div>
+      </div>
+    </div>
+    <form class="checkout__form">
+      <div class="field">
+        <label for="region">目的地</label>
+        <select id="region">
+          <option value="US">美国</option>
+          <option value="EU">欧盟</option>
+          <option value="CN">中国</option>
+          <option value="SEA">东南亚</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="notes">备注</label>
+        <textarea id="notes" rows="2" placeholder="例如：请使用环保包装，预估到货时间..." ></textarea>
+      </div>
+      <button type="button" class="btn btn--primary" id="checkout-btn">提交订单</button>
+    </form>
+  </section>
+
+  <template id="product-card">
+    <article class="card">
+      <div class="card__media">
+        <span class="card__badge">🚚 跨境</span>
+        <img alt="" loading="lazy" />
+      </div>
+      <div class="card__body">
+        <div class="card__top">
+          <h3></h3>
+          <span class="price"></span>
+        </div>
+        <p class="muted description"></p>
+        <div class="card__meta">
+          <span class="tag"></span>
+          <span class="rating"></span>
+        </div>
+      </div>
+      <div class="card__actions">
+        <button class="btn btn--primary add-cart">加入购物车</button>
+        <button class="btn btn--ghost toggle-fav">收藏</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
