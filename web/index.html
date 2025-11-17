@@ -7,87 +7,254 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="hero__content">
-      <p class="hero__eyebrow">Cross-border Commerce</p>
-      <h1>跨境电商个人站框架</h1>
-      <p class="hero__subtitle">快速展示商品、支持购物车、结算及收藏的基础版本。</p>
-      <div class="hero__actions">
-        <button class="btn" id="cta-shop">立即选购</button>
-        <button class="btn btn--ghost" id="cta-favorites">查看收藏</button>
-      </div>
-    </div>
-    <div class="hero__metrics">
-      <div class="metric">
-        <span class="metric__label">本地库存</span>
-        <strong class="metric__value" id="metric-stock">0</strong>
-      </div>
-      <div class="metric">
-        <span class="metric__label">购物车</span>
-        <strong class="metric__value" id="metric-cart">0</strong>
-      </div>
-      <div class="metric">
-        <span class="metric__label">收藏夹</span>
-        <strong class="metric__value" id="metric-fav">0</strong>
-      </div>
-    </div>
-  </header>
-
-  <main class="layout">
-    <section class="panel">
-      <div class="panel__head">
-        <div>
-          <p class="eyebrow">产品列表</p>
-          <h2>跨境商品</h2>
-          <p class="muted">支持多币种标价、标签和快速操作。</p>
+  <div class="topbar">
+    <div class="brand">Cross-border Commerce</div>
+    <div class="topbar__actions">
+      <button class="link" id="go-home">首页</button>
+      <div class="avatar" id="avatar">
+        <img id="avatar-img" alt="头像" />
+        <div class="avatar__text">
+          <span class="avatar__name" id="avatar-name">访客</span>
+          <small class="muted" id="avatar-role">未注册</small>
         </div>
-        <div class="filters">
-          <input type="search" id="search" placeholder="搜索商品..." />
-          <select id="sort">
-            <option value="default">排序</option>
-            <option value="price">价格</option>
-            <option value="rating">评分</option>
+      </div>
+    </div>
+  </div>
+
+  <section id="home-view" class="view view--active">
+    <header class="hero">
+      <div class="hero__content">
+        <p class="hero__eyebrow">Cross-border Commerce</p>
+        <h1>跨境电商个人站框架</h1>
+        <p class="hero__subtitle">快速展示商品、支持购物车、结算及收藏的基础版本。</p>
+        <div class="hero__actions">
+          <button class="btn" id="cta-shop">立即选购</button>
+          <button class="btn btn--ghost" id="cta-favorites">查看收藏</button>
+        </div>
+      </div>
+      <div class="hero__metrics">
+        <div class="metric">
+          <span class="metric__label">本地库存</span>
+          <strong class="metric__value" id="metric-stock">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric__label">购物车</span>
+          <strong class="metric__value" id="metric-cart">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric__label">收藏夹</span>
+          <strong class="metric__value" id="metric-fav">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">产品列表</p>
+            <h2>跨境商品</h2>
+            <p class="muted">支持多币种标价、标签和快速操作。</p>
+          </div>
+          <div class="filters">
+            <input type="search" id="search" placeholder="搜索商品..." />
+            <select id="sort">
+              <option value="default">排序</option>
+              <option value="price">价格</option>
+              <option value="rating">评分</option>
+            </select>
+          </div>
+        </div>
+        <div class="product-grid" id="product-list"></div>
+      </section>
+
+      <aside class="panel panel--stack">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">购物车</p>
+            <h2>Cart</h2>
+          </div>
+          <button class="link" id="clear-cart">清空</button>
+        </div>
+        <div class="cart" id="cart"></div>
+        <div class="divider"></div>
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">收藏夹</p>
+            <h2>Favorites</h2>
+          </div>
+          <button class="link" id="clear-fav">清空</button>
+        </div>
+        <div class="favorites" id="favorites"></div>
+      </aside>
+    </main>
+
+    <section class="checkout">
+      <div class="checkout__details">
+        <div>
+          <p class="eyebrow">结算</p>
+          <h2>订单汇总</h2>
+          <p class="muted">可扩展添加收件人信息、物流方式、发票等。</p>
+        </div>
+        <div class="checkout__stats">
+          <div>
+            <p class="muted">商品数量</p>
+            <strong id="summary-count">0</strong>
+          </div>
+          <div>
+            <p class="muted">合计</p>
+            <strong id="summary-total">$0</strong>
+          </div>
+        </div>
+      </div>
+      <form class="checkout__form">
+        <div class="field">
+          <label for="region">目的地</label>
+          <select id="region">
+            <option value="US">美国</option>
+            <option value="EU">欧盟</option>
+            <option value="CN">中国</option>
+            <option value="SEA">东南亚</option>
           </select>
         </div>
-      </div>
-      <div class="product-grid" id="product-list"></div>
+        <div class="field">
+          <label for="notes">备注</label>
+          <textarea id="notes" rows="2" placeholder="例如：请使用环保包装，预估到货时间..." ></textarea>
+        </div>
+        <button type="button" class="btn btn--primary" id="checkout-btn">提交订单</button>
+      </form>
     </section>
+  </section>
 
-    <aside class="panel panel--stack">
+  <section id="auth-panel" class="view" hidden>
+    <div class="panel auth">
       <div class="panel__head">
         <div>
-          <p class="eyebrow">购物车</p>
-          <h2>Cart</h2>
+          <p class="eyebrow">注册账号</p>
+          <h2>完成个人信息，开启专属中心</h2>
         </div>
-        <button class="link" id="clear-cart">清空</button>
+        <span class="status" id="auth-status">随机头像已就绪</span>
       </div>
-      <div class="cart" id="cart"></div>
-      <div class="divider"></div>
-      <div class="panel__head">
-        <div>
-          <p class="eyebrow">收藏夹</p>
-          <h2>Favorites</h2>
+      <form class="form" id="register-form">
+        <div class="field-grid">
+          <div class="field">
+            <label for="reg-name">姓名</label>
+            <input id="reg-name" name="name" required placeholder="您的昵称" />
+          </div>
+          <div class="field">
+            <label for="reg-email">邮箱</label>
+            <input id="reg-email" name="email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="reg-phone">手机</label>
+            <input id="reg-phone" name="phone" placeholder="用于订单联系" />
+          </div>
+          <div class="field">
+            <label for="reg-role">身份</label>
+            <select id="reg-role" name="role">
+              <option value="user">用户</option>
+              <option value="admin">管理员</option>
+            </select>
+          </div>
         </div>
-        <button class="link" id="clear-fav">清空</button>
-      </div>
-      <div class="favorites" id="favorites"></div>
-    </aside>
-  </main>
+        <div class="field">
+          <label for="reg-address">默认收货地址</label>
+          <textarea id="reg-address" name="address" rows="2" placeholder="省市区 + 详细地址"></textarea>
+        </div>
+        <button class="btn btn--primary" type="submit">创建账号</button>
+        <button class="btn btn--ghost" type="button" id="back-to-home">返回首页</button>
+      </form>
+    </div>
+  </section>
 
-  <section class="admin" id="admin">
-    <div class="admin__header">
+  <section id="profile-view" class="view" hidden>
+    <div class="panel profile__header">
       <div>
-        <p class="eyebrow">后台管理</p>
-        <h2>商品上架 & 账号管理</h2>
-        <p class="muted">新增商品、查看状态、注册并管理运营账号。</p>
+        <p class="eyebrow">个人中心</p>
+        <h2 id="profile-title">欢迎回来</h2>
+        <p class="muted">查看购物信息、编辑资料，并在管理员视图里上架/管理商品。</p>
       </div>
-      <div class="admin__header-actions">
-        <button class="btn" id="toggle-admin">展开控制台</button>
-        <span class="status" id="admin-status">待操作</span>
+      <div class="profile__header-actions">
+        <button class="btn" id="to-user">用户视图</button>
+        <button class="btn btn--ghost" id="to-admin">管理员视图</button>
+        <button class="link" id="back-home-from-profile">返回首页</button>
       </div>
     </div>
 
-    <div class="admin__body" id="admin-body" hidden>
+    <div class="profile__grid">
+      <div class="panel">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">个人信息</p>
+            <h3>资料与头像</h3>
+          </div>
+          <span class="badge" id="profile-role-badge">用户</span>
+        </div>
+        <div class="profile__info">
+          <img id="profile-avatar" class="profile__avatar" alt="" />
+          <form class="form" id="profile-form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="profile-name">姓名</label>
+                <input id="profile-name" name="name" required />
+              </div>
+              <div class="field">
+                <label for="profile-email">邮箱</label>
+                <input id="profile-email" name="email" type="email" required />
+              </div>
+              <div class="field">
+                <label for="profile-phone">手机</label>
+                <input id="profile-phone" name="phone" />
+              </div>
+              <div class="field">
+                <label for="profile-role">身份</label>
+                <select id="profile-role" name="role">
+                  <option value="user">用户</option>
+                  <option value="admin">管理员</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="profile-address">地址</label>
+              <textarea id="profile-address" name="address" rows="2"></textarea>
+            </div>
+            <button class="btn btn--primary" type="submit">保存资料</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">购物概览</p>
+            <h3>我的数据</h3>
+          </div>
+          <span class="status" id="profile-status">实时同步</span>
+        </div>
+        <div class="status-grid" id="profile-stats"></div>
+        <div class="table" id="order-list"></div>
+      </div>
+    </div>
+
+    <div class="panel profile__tab" id="user-panel">
+      <div class="panel__head">
+        <div>
+          <p class="eyebrow">用户视图</p>
+          <h3>买卖产品</h3>
+        </div>
+        <span class="muted">同步购物车与收藏，展示近期订单。</span>
+      </div>
+      <div class="table" id="user-orders"></div>
+    </div>
+
+    <div class="panel profile__tab" id="admin-panel" hidden>
+      <div class="panel__head">
+        <div>
+          <p class="eyebrow">管理员视图</p>
+          <h3>上架与管理</h3>
+        </div>
+        <span class="muted" id="admin-hint">需要管理员身份才能操作</span>
+      </div>
       <div class="admin__grid">
         <div class="panel">
           <div class="panel__head">
@@ -144,99 +311,61 @@
         </div>
       </div>
 
-      <div class="admin__grid">
-        <div class="panel">
-          <div class="panel__head">
-            <div>
-              <p class="eyebrow">状态总览</p>
-              <h3>运营健康度</h3>
-            </div>
-            <button class="link" id="refresh-status">刷新</button>
+      <div class="panel">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">订单/运营状态</p>
+            <h3>监控面板</h3>
           </div>
-          <div class="status-grid" id="status-grid"></div>
+          <button class="link" id="refresh-status">刷新</button>
         </div>
+        <div class="status-grid" id="status-grid"></div>
+        <div class="table" id="account-list"></div>
+      </div>
 
-        <div class="panel">
-          <div class="panel__head">
-            <div>
-              <p class="eyebrow">账号管理</p>
-              <h3>注册 / 更新资料</h3>
-            </div>
-            <button class="link" id="reset-account-form">重置</button>
+      <div class="panel">
+        <div class="panel__head">
+          <div>
+            <p class="eyebrow">账号管理</p>
+            <h3>注册 / 更新资料</h3>
           </div>
-          <form class="form" id="account-form">
-            <div class="field-grid">
-              <div class="field">
-                <label for="account-name">姓名</label>
-                <input id="account-name" name="name" required placeholder="运营人" />
-              </div>
-              <div class="field">
-                <label for="account-email">邮箱</label>
-                <input id="account-email" name="email" type="email" required placeholder="owner@example.com" />
-              </div>
-              <div class="field">
-                <label for="account-role">角色</label>
-                <select id="account-role" name="role">
-                  <option value="owner">Owner</option>
-                  <option value="manager">Manager</option>
-                  <option value="operator">Operator</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="account-status">状态</label>
-                <select id="account-status" name="status">
-                  <option value="active">启用</option>
-                  <option value="review">待审核</option>
-                  <option value="disabled">停用</option>
-                </select>
-              </div>
+          <button class="link" id="reset-account-form">重置</button>
+        </div>
+        <form class="form" id="account-form">
+          <div class="field-grid">
+            <div class="field">
+              <label for="account-name">姓名</label>
+              <input id="account-name" name="name" required placeholder="运营人" />
             </div>
             <div class="field">
-              <label for="account-notes">备注</label>
-              <textarea id="account-notes" name="notes" rows="2" placeholder="权限说明、区域或店铺绑定"></textarea>
+              <label for="account-email">邮箱</label>
+              <input id="account-email" name="email" type="email" required placeholder="owner@example.com" />
             </div>
-            <button class="btn btn--primary" type="submit">保存账号</button>
-          </form>
-          <div class="table" id="account-list"></div>
-        </div>
+            <div class="field">
+              <label for="account-role">角色</label>
+              <select id="account-role" name="role">
+                <option value="owner">Owner</option>
+                <option value="manager">Manager</option>
+                <option value="operator">Operator</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="account-status">状态</label>
+              <select id="account-status" name="status">
+                <option value="active">启用</option>
+                <option value="review">待审核</option>
+                <option value="disabled">停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="account-notes">备注</label>
+            <textarea id="account-notes" name="notes" rows="2" placeholder="权限说明、区域或店铺绑定"></textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">保存账号</button>
+        </form>
       </div>
     </div>
-  </section>
-
-  <section class="checkout">
-    <div class="checkout__details">
-      <div>
-        <p class="eyebrow">结算</p>
-        <h2>订单汇总</h2>
-        <p class="muted">可扩展添加收件人信息、物流方式、发票等。</p>
-      </div>
-      <div class="checkout__stats">
-        <div>
-          <p class="muted">商品数量</p>
-          <strong id="summary-count">0</strong>
-        </div>
-        <div>
-          <p class="muted">合计</p>
-          <strong id="summary-total">$0</strong>
-        </div>
-      </div>
-    </div>
-    <form class="checkout__form">
-      <div class="field">
-        <label for="region">目的地</label>
-        <select id="region">
-          <option value="US">美国</option>
-          <option value="EU">欧盟</option>
-          <option value="CN">中国</option>
-          <option value="SEA">东南亚</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="notes">备注</label>
-        <textarea id="notes" rows="2" placeholder="例如：请使用环保包装，预估到货时间..." ></textarea>
-      </div>
-      <button type="button" class="btn btn--primary" id="checkout-btn">提交订单</button>
-    </form>
   </section>
 
   <template id="product-card">
@@ -261,6 +390,10 @@
         <button class="btn btn--ghost toggle-fav">收藏</button>
       </div>
     </article>
+  </template>
+
+  <template id="table-empty">
+    <p class="muted" style="padding:12px">暂无数据。</p>
   </template>
 
   <script src="app.js"></script>

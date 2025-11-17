@@ -51,27 +51,88 @@ const products = [
   }
 ];
 
+const avatarPool = [
+  'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=60',
+  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=60',
+  'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=200&q=60',
+  'https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=200&q=60',
+  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=60'
+];
+
+const randomAvatar = () => avatarPool[Math.floor(Math.random() * avatarPool.length)];
+
 const state = {
   cart: new Map(),
   favorites: new Set(),
   accounts: [],
+  orders: [
+    { id: 'PO-2101', items: 2, total: 158.9, status: '已支付', channel: '跨境直邮', type: 'purchase' },
+    { id: 'SO-3150', items: 1, total: 89, status: '待发货', channel: '美西仓', type: 'fulfill' },
+  ],
+  userProfile: {
+    registered: false,
+    name: '访客',
+    email: '',
+    phone: '',
+    role: 'user',
+    address: '',
+    avatar: randomAvatar(),
+  },
+};
+
+const views = {
+  home: document.querySelector('#home-view'),
+  auth: document.querySelector('#auth-panel'),
+  profile: document.querySelector('#profile-view'),
 };
 
 const productListEl = document.querySelector('#product-list');
 const cartEl = document.querySelector('#cart');
 const favoritesEl = document.querySelector('#favorites');
-const adminBodyEl = document.querySelector('#admin-body');
-const adminStatusEl = document.querySelector('#admin-status');
 const adminProductListEl = document.querySelector('#admin-product-list');
 const productCountBadgeEl = document.querySelector('#product-count-badge');
 const statusGridEl = document.querySelector('#status-grid');
 const accountListEl = document.querySelector('#account-list');
+const profileStatsEl = document.querySelector('#profile-stats');
+const orderListEl = document.querySelector('#order-list');
+const userOrdersEl = document.querySelector('#user-orders');
+const adminPanel = document.querySelector('#admin-panel');
+const userPanel = document.querySelector('#user-panel');
 
 const metricStockEl = document.querySelector('#metric-stock');
 const metricCartEl = document.querySelector('#metric-cart');
 const metricFavEl = document.querySelector('#metric-fav');
 const summaryCountEl = document.querySelector('#summary-count');
 const summaryTotalEl = document.querySelector('#summary-total');
+
+const avatarImgEl = document.querySelector('#avatar-img');
+const avatarNameEl = document.querySelector('#avatar-name');
+const avatarRoleEl = document.querySelector('#avatar-role');
+const profileAvatarEl = document.querySelector('#profile-avatar');
+const profileTitleEl = document.querySelector('#profile-title');
+const profileRoleBadgeEl = document.querySelector('#profile-role-badge');
+const profileStatusEl = document.querySelector('#profile-status');
+const adminHintEl = document.querySelector('#admin-hint');
+const authStatusEl = document.querySelector('#auth-status');
+
+function setView(name) {
+  Object.entries(views).forEach(([key, el]) => {
+    const isActive = key === name;
+    el.classList.toggle('view--active', isActive);
+    el.hidden = !isActive;
+  });
+}
+
+function renderAvatar() {
+  const { avatar, name, role, registered } = state.userProfile;
+  avatarImgEl.src = avatar;
+  avatarImgEl.alt = name;
+  avatarNameEl.textContent = name || '访客';
+  avatarRoleEl.textContent = registered ? (role === 'admin' ? '管理员' : '用户') : '未注册';
+  profileAvatarEl.src = avatar;
+  profileRoleBadgeEl.textContent = role === 'admin' ? '管理员' : '用户';
+  profileTitleEl.textContent = `欢迎，${name || '访客'}`;
+}
 
 function renderProducts(items) {
   productListEl.innerHTML = '';
@@ -114,7 +175,8 @@ function renderAdminProducts() {
   adminProductListEl.innerHTML = '';
 
   if (!products.length) {
-    adminProductListEl.innerHTML = '<p class="muted" style="padding:12px">暂无商品，请先上架。</p>';
+    const empty = document.querySelector('#table-empty').content.cloneNode(true);
+    adminProductListEl.appendChild(empty);
     productCountBadgeEl.textContent = '0 件';
     return;
   }
@@ -146,6 +208,7 @@ function renderStatusCards() {
     cartItems: Array.from(state.cart.values()).reduce((a, b) => a + b, 0),
     favorites: state.favorites.size,
     accounts: state.accounts.length,
+    orders: state.orders.length,
   };
 
   const cards = [
@@ -153,6 +216,7 @@ function renderStatusCards() {
     { title: '购物车数量', value: summary.cartItems, note: '实时同步前台' },
     { title: '收藏夹', value: summary.favorites, note: '用户关注度' },
     { title: '账号数', value: summary.accounts, note: '运营/客服等角色' },
+    { title: '订单总览', value: summary.orders, note: '含用户与履约' },
   ];
 
   statusGridEl.innerHTML = '';
@@ -195,18 +259,21 @@ function renderCart() {
   });
 
   if (!state.cart.size) {
-    cartEl.innerHTML = '<p class="muted">购物车为空，去挑选商品吧。</p>';
+    const empty = document.querySelector('#table-empty').content.cloneNode(true);
+    cartEl.appendChild(empty);
   }
 
   summaryCountEl.textContent = count;
   summaryTotalEl.textContent = `$${total.toFixed(2)}`;
   metricCartEl.textContent = count;
+  renderProfileStats();
 }
 
 function renderFavorites() {
   favoritesEl.innerHTML = '';
   if (!state.favorites.size) {
-    favoritesEl.innerHTML = '<p class="muted">暂无收藏。</p>';
+    const empty = document.querySelector('#table-empty').content.cloneNode(true);
+    favoritesEl.appendChild(empty);
     metricFavEl.textContent = 0;
     return;
   }
@@ -227,6 +294,7 @@ function renderFavorites() {
   });
 
   metricFavEl.textContent = state.favorites.size;
+  renderProfileStats();
 }
 
 function addToCart(id) {
@@ -272,9 +340,19 @@ function handleProductClick(event) {
   }
 }
 
+function ensureAdmin(event) {
+  if (state.userProfile.role !== 'admin') {
+    if (event) event.preventDefault();
+    alert('仅管理员可操作，请在个人信息中切换为管理员身份。');
+    return false;
+  }
+  return true;
+}
+
 function handleAdminProductList(event) {
   const { target } = event;
   if (target.dataset.action === 'remove-product') {
+    if (!ensureAdmin(event)) return;
     const id = target.dataset.id;
     const index = products.findIndex((p) => p.id === id);
     if (index >= 0) {
@@ -292,6 +370,7 @@ function handleAdminProductList(event) {
 
 function handleProductForm(event) {
   event.preventDefault();
+  if (!ensureAdmin(event)) return;
   const form = event.target;
   const name = form['name'].value.trim();
   const price = parseFloat(form['price'].value) || 0;
@@ -311,13 +390,13 @@ function handleProductForm(event) {
   renderFavorites();
   renderAdminProducts();
   renderStatusCards();
-  adminStatusEl.textContent = '已上架';
   form.reset();
   form['currency'].value = currency;
 }
 
 function handleAccountForm(event) {
   event.preventDefault();
+  if (!ensureAdmin(event)) return;
   const form = event.target;
   const account = {
     id: crypto.randomUUID ? crypto.randomUUID() : `acc-${Date.now()}`,
@@ -331,7 +410,6 @@ function handleAccountForm(event) {
   state.accounts.unshift(account);
   renderAccounts();
   renderStatusCards();
-  adminStatusEl.textContent = '账号已保存';
   form.reset();
 }
 
@@ -339,7 +417,8 @@ function renderAccounts() {
   accountListEl.innerHTML = '';
 
   if (!state.accounts.length) {
-    accountListEl.innerHTML = '<p class="muted" style="padding:12px">暂无账号，请先注册。</p>';
+    const empty = document.querySelector('#table-empty').content.cloneNode(true);
+    accountListEl.appendChild(empty);
     return;
   }
 
@@ -365,11 +444,11 @@ function renderAccounts() {
 function handleAccountList(event) {
   const { target } = event;
   if (target.dataset.action === 'remove-account') {
+    if (!ensureAdmin(event)) return;
     const id = target.dataset.id;
     state.accounts = state.accounts.filter((acc) => acc.id !== id);
     renderAccounts();
     renderStatusCards();
-    adminStatusEl.textContent = '账号已更新';
   }
 }
 
@@ -389,6 +468,136 @@ function handleCartClick(event) {
     }
   }
   renderCart();
+}
+
+function renderOrders(targetEl, list) {
+  targetEl.innerHTML = '';
+  if (!list.length) {
+    const empty = document.querySelector('#table-empty').content.cloneNode(true);
+    targetEl.appendChild(empty);
+    return;
+  }
+
+  list.forEach((order) => {
+    const row = document.createElement('div');
+    row.className = 'table__row';
+    row.innerHTML = `
+      <div>
+        <strong>${order.id}</strong>
+        <div class="table__meta">${order.channel}</div>
+      </div>
+      <div>${order.items} 件</div>
+      <div>$${order.total}</div>
+      <div>${order.status}</div>
+      <div class="table__actions"><span class="badge">${order.type === 'purchase' ? '购买' : '履约'}</span></div>
+    `;
+    targetEl.appendChild(row);
+  });
+}
+
+function renderProfileStats() {
+  const cartItems = Array.from(state.cart.values()).reduce((a, b) => a + b, 0);
+  const cards = [
+    { title: '购物车', value: cartItems, note: '待结算商品' },
+    { title: '收藏夹', value: state.favorites.size, note: '关注清单' },
+    { title: '历史订单', value: state.orders.length, note: '含售卖与履约' },
+    { title: '身份', value: state.userProfile.role === 'admin' ? '管理员' : '用户', note: '可在资料中切换' },
+  ];
+
+  profileStatsEl.innerHTML = '';
+  cards.forEach((card) => {
+    const el = document.createElement('div');
+    el.className = 'status-card';
+    el.innerHTML = `
+      <strong>${card.value}</strong>
+      <div>${card.title}</div>
+      <p class="muted">${card.note}</p>
+    `;
+    profileStatsEl.appendChild(el);
+  });
+}
+
+function renderProfileForm() {
+  const form = document.querySelector('#profile-form');
+  form['name'].value = state.userProfile.name;
+  form['email'].value = state.userProfile.email;
+  form['phone'].value = state.userProfile.phone;
+  form['role'].value = state.userProfile.role;
+  form['address'].value = state.userProfile.address;
+}
+
+function renderProfileCenter() {
+  renderAvatar();
+  renderProfileForm();
+  renderProfileStats();
+  renderOrders(orderListEl, state.orders.slice(0, 3));
+  renderOrders(userOrdersEl, state.orders);
+  const isAdmin = state.userProfile.role === 'admin';
+  adminPanel.hidden = !isAdmin;
+  userPanel.hidden = false;
+  adminHintEl.textContent = isAdmin ? '管理员权限已启用' : '需要管理员身份才能操作';
+  profileStatusEl.textContent = isAdmin ? '管理员视图可用' : '用户视图可用';
+}
+
+function handleProfileForm(event) {
+  event.preventDefault();
+  const form = event.target;
+  state.userProfile = {
+    ...state.userProfile,
+    name: form['name'].value.trim() || '访客',
+    email: form['email'].value.trim(),
+    phone: form['phone'].value.trim(),
+    role: form['role'].value,
+    address: form['address'].value.trim(),
+    registered: true,
+  };
+  renderProfileCenter();
+  renderStatusCards();
+}
+
+function handleRegister(event) {
+  event.preventDefault();
+  const form = event.target;
+  state.userProfile = {
+    registered: true,
+    name: form['name'].value.trim() || '访客',
+    email: form['email'].value.trim(),
+    phone: form['phone'].value.trim(),
+    role: form['role'].value,
+    address: form['address'].value.trim(),
+    avatar: state.userProfile.avatar || randomAvatar(),
+  };
+  renderProfileCenter();
+  renderStatusCards();
+  setView('profile');
+}
+
+function handleCheckout() {
+  if (!state.cart.size) {
+    alert('购物车为空，请先添加商品。');
+    return;
+  }
+  const destination = document.querySelector('#region').value;
+  const notes = document.querySelector('#notes').value;
+  const cartEntries = Array.from(state.cart.entries());
+  const total = cartEntries.reduce((sum, [id, qty]) => {
+    const product = products.find((p) => p.id === id);
+    return sum + (product ? product.price * qty : 0);
+  }, 0);
+  const order = {
+    id: `PO-${Date.now().toString().slice(-4)}`,
+    items: cartEntries.reduce((a, [, qty]) => a + qty, 0),
+    total: Number(total.toFixed(2)),
+    status: '待支付',
+    channel: destination,
+    type: 'purchase',
+  };
+  state.orders.unshift(order);
+  alert(`模拟提交订单：\n${JSON.stringify({ destination, notes, cart: cartEntries }, null, 2)}`);
+  state.cart.clear();
+  renderCart();
+  renderStatusCards();
+  renderProfileCenter();
 }
 
 function bindControls() {
@@ -420,14 +629,7 @@ function bindControls() {
     renderFavorites();
   });
 
-  document.querySelector('#checkout-btn').addEventListener('click', () => {
-    const payload = {
-      destination: document.querySelector('#region').value,
-      notes: document.querySelector('#notes').value,
-      cart: Array.from(state.cart.entries()),
-    };
-    alert(`模拟提交订单：\n${JSON.stringify(payload, null, 2)}`);
-  });
+  document.querySelector('#checkout-btn').addEventListener('click', handleCheckout);
 
   document.querySelector('#cta-shop').addEventListener('click', () => {
     document.querySelector('#search').focus();
@@ -437,12 +639,6 @@ function bindControls() {
     favoritesEl.scrollIntoView({ behavior: 'smooth' });
   });
 
-  document.querySelector('#toggle-admin').addEventListener('click', () => {
-    const isHidden = adminBodyEl.hasAttribute('hidden');
-    adminBodyEl.toggleAttribute('hidden');
-    adminStatusEl.textContent = isHidden ? '控制台已展开' : '已收起';
-  });
-
   document.querySelector('#product-form').addEventListener('submit', handleProductForm);
   document.querySelector('#account-form').addEventListener('submit', handleAccountForm);
   document.querySelector('#admin-product-list').addEventListener('click', handleAdminProductList);
@@ -450,17 +646,44 @@ function bindControls() {
 
   document.querySelector('#reset-product-form').addEventListener('click', () => {
     document.querySelector('#product-form').reset();
-    adminStatusEl.textContent = '已重置';
   });
 
   document.querySelector('#reset-account-form').addEventListener('click', () => {
     document.querySelector('#account-form').reset();
-    adminStatusEl.textContent = '已重置';
   });
 
   document.querySelector('#refresh-status').addEventListener('click', () => {
     renderStatusCards();
-    adminStatusEl.textContent = '状态已刷新';
+  });
+
+  document.querySelector('#avatar').addEventListener('click', () => {
+    if (state.userProfile.registered) {
+      setView('profile');
+      renderProfileCenter();
+    } else {
+      authStatusEl.textContent = '随机头像已分配，填写信息完成注册';
+      setView('auth');
+    }
+  });
+
+  document.querySelector('#go-home').addEventListener('click', () => setView('home'));
+  document.querySelector('#back-to-home').addEventListener('click', () => setView('home'));
+  document.querySelector('#back-home-from-profile').addEventListener('click', () => setView('home'));
+
+  document.querySelector('#register-form').addEventListener('submit', handleRegister);
+  document.querySelector('#profile-form').addEventListener('submit', handleProfileForm);
+
+  document.querySelector('#to-user').addEventListener('click', () => {
+    userPanel.hidden = false;
+    adminPanel.hidden = true;
+  });
+
+  document.querySelector('#to-admin').addEventListener('click', () => {
+    adminPanel.hidden = state.userProfile.role !== 'admin';
+    userPanel.hidden = false;
+    if (state.userProfile.role !== 'admin') {
+      alert('当前身份为用户，切换为管理员后再试。');
+    }
   });
 }
 
@@ -471,6 +694,8 @@ function init() {
   renderAdminProducts();
   renderAccounts();
   renderStatusCards();
+  renderAvatar();
+  renderProfileCenter();
   bindControls();
 }
 
