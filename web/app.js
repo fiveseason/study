@@ -54,11 +54,18 @@ const products = [
 const state = {
   cart: new Map(),
   favorites: new Set(),
+  accounts: [],
 };
 
 const productListEl = document.querySelector('#product-list');
 const cartEl = document.querySelector('#cart');
 const favoritesEl = document.querySelector('#favorites');
+const adminBodyEl = document.querySelector('#admin-body');
+const adminStatusEl = document.querySelector('#admin-status');
+const adminProductListEl = document.querySelector('#admin-product-list');
+const productCountBadgeEl = document.querySelector('#product-count-badge');
+const statusGridEl = document.querySelector('#status-grid');
+const accountListEl = document.querySelector('#account-list');
 
 const metricStockEl = document.querySelector('#metric-stock');
 const metricCartEl = document.querySelector('#metric-cart');
@@ -93,6 +100,72 @@ function renderProducts(items) {
   });
 
   metricStockEl.textContent = items.length;
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 24);
+}
+
+function renderAdminProducts() {
+  adminProductListEl.innerHTML = '';
+
+  if (!products.length) {
+    adminProductListEl.innerHTML = '<p class="muted" style="padding:12px">暂无商品，请先上架。</p>';
+    productCountBadgeEl.textContent = '0 件';
+    return;
+  }
+
+  products.forEach((product) => {
+    const row = document.createElement('div');
+    row.className = 'table__row';
+    row.innerHTML = `
+      <div>
+        <strong>${product.name}</strong>
+        <div class="table__meta">${product.tag}</div>
+      </div>
+      <div>${product.currency} $${product.price}</div>
+      <div>⭐️ ${product.rating}</div>
+      <div>${product.id}</div>
+      <div class="table__actions">
+        <button class="btn" data-action="remove-product" data-id="${product.id}">下架</button>
+      </div>
+    `;
+    adminProductListEl.appendChild(row);
+  });
+
+  productCountBadgeEl.textContent = `${products.length} 件`;
+}
+
+function renderStatusCards() {
+  const summary = {
+    products: products.length,
+    cartItems: Array.from(state.cart.values()).reduce((a, b) => a + b, 0),
+    favorites: state.favorites.size,
+    accounts: state.accounts.length,
+  };
+
+  const cards = [
+    { title: '商品总数', value: summary.products, note: '可随时新增/下架' },
+    { title: '购物车数量', value: summary.cartItems, note: '实时同步前台' },
+    { title: '收藏夹', value: summary.favorites, note: '用户关注度' },
+    { title: '账号数', value: summary.accounts, note: '运营/客服等角色' },
+  ];
+
+  statusGridEl.innerHTML = '';
+  cards.forEach((card) => {
+    const el = document.createElement('div');
+    el.className = 'status-card';
+    el.innerHTML = `
+      <strong>${card.value}</strong>
+      <div>${card.title}</div>
+      <p class="muted">${card.note}</p>
+    `;
+    statusGridEl.appendChild(el);
+  });
 }
 
 function renderCart() {
@@ -199,6 +272,107 @@ function handleProductClick(event) {
   }
 }
 
+function handleAdminProductList(event) {
+  const { target } = event;
+  if (target.dataset.action === 'remove-product') {
+    const id = target.dataset.id;
+    const index = products.findIndex((p) => p.id === id);
+    if (index >= 0) {
+      products.splice(index, 1);
+      state.cart.delete(id);
+      state.favorites.delete(id);
+      renderProducts(filterAndSort());
+      renderCart();
+      renderFavorites();
+      renderAdminProducts();
+      renderStatusCards();
+    }
+  }
+}
+
+function handleProductForm(event) {
+  event.preventDefault();
+  const form = event.target;
+  const name = form['name'].value.trim();
+  const price = parseFloat(form['price'].value) || 0;
+  const currency = form['currency'].value.trim() || 'USD';
+  const rating = Math.min(5, Math.max(0, parseFloat(form['rating'].value) || 0));
+  const tag = form['tag'].value.trim() || '未分组';
+  const description = form['description'].value.trim() || '暂无描述';
+  const image = form['image'].value.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=60';
+
+  if (!name || !price) return;
+
+  const id = `${slugify(name)}-${Date.now().toString().slice(-4)}`;
+  products.unshift({ id, name, price, currency, rating, tag, description, image });
+
+  renderProducts(filterAndSort());
+  renderCart();
+  renderFavorites();
+  renderAdminProducts();
+  renderStatusCards();
+  adminStatusEl.textContent = '已上架';
+  form.reset();
+  form['currency'].value = currency;
+}
+
+function handleAccountForm(event) {
+  event.preventDefault();
+  const form = event.target;
+  const account = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `acc-${Date.now()}`,
+    name: form['name'].value.trim(),
+    email: form['email'].value.trim(),
+    role: form['role'].value,
+    status: form['status'].value,
+    notes: form['notes'].value.trim(),
+  };
+
+  state.accounts.unshift(account);
+  renderAccounts();
+  renderStatusCards();
+  adminStatusEl.textContent = '账号已保存';
+  form.reset();
+}
+
+function renderAccounts() {
+  accountListEl.innerHTML = '';
+
+  if (!state.accounts.length) {
+    accountListEl.innerHTML = '<p class="muted" style="padding:12px">暂无账号，请先注册。</p>';
+    return;
+  }
+
+  state.accounts.forEach((user) => {
+    const row = document.createElement('div');
+    row.className = 'table__row';
+    row.innerHTML = `
+      <div>
+        <strong>${user.name}</strong>
+        <div class="table__meta">${user.email}</div>
+      </div>
+      <div>${user.role}</div>
+      <div>${user.status}</div>
+      <div>${user.notes || '—'}</div>
+      <div class="table__actions">
+        <button class="btn" data-action="remove-account" data-id="${user.id}">删除</button>
+      </div>
+    `;
+    accountListEl.appendChild(row);
+  });
+}
+
+function handleAccountList(event) {
+  const { target } = event;
+  if (target.dataset.action === 'remove-account') {
+    const id = target.dataset.id;
+    state.accounts = state.accounts.filter((acc) => acc.id !== id);
+    renderAccounts();
+    renderStatusCards();
+    adminStatusEl.textContent = '账号已更新';
+  }
+}
+
 function handleCartClick(event) {
   const { target } = event;
   if (!target.dataset.action) return;
@@ -262,12 +436,41 @@ function bindControls() {
   document.querySelector('#cta-favorites').addEventListener('click', () => {
     favoritesEl.scrollIntoView({ behavior: 'smooth' });
   });
+
+  document.querySelector('#toggle-admin').addEventListener('click', () => {
+    const isHidden = adminBodyEl.hasAttribute('hidden');
+    adminBodyEl.toggleAttribute('hidden');
+    adminStatusEl.textContent = isHidden ? '控制台已展开' : '已收起';
+  });
+
+  document.querySelector('#product-form').addEventListener('submit', handleProductForm);
+  document.querySelector('#account-form').addEventListener('submit', handleAccountForm);
+  document.querySelector('#admin-product-list').addEventListener('click', handleAdminProductList);
+  document.querySelector('#account-list').addEventListener('click', handleAccountList);
+
+  document.querySelector('#reset-product-form').addEventListener('click', () => {
+    document.querySelector('#product-form').reset();
+    adminStatusEl.textContent = '已重置';
+  });
+
+  document.querySelector('#reset-account-form').addEventListener('click', () => {
+    document.querySelector('#account-form').reset();
+    adminStatusEl.textContent = '已重置';
+  });
+
+  document.querySelector('#refresh-status').addEventListener('click', () => {
+    renderStatusCards();
+    adminStatusEl.textContent = '状态已刷新';
+  });
 }
 
 function init() {
   renderProducts(products);
   renderCart();
   renderFavorites();
+  renderAdminProducts();
+  renderAccounts();
+  renderStatusCards();
   bindControls();
 }
 

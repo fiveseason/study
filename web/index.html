@@ -74,6 +74,135 @@
     </aside>
   </main>
 
+  <section class="admin" id="admin">
+    <div class="admin__header">
+      <div>
+        <p class="eyebrow">后台管理</p>
+        <h2>商品上架 & 账号管理</h2>
+        <p class="muted">新增商品、查看状态、注册并管理运营账号。</p>
+      </div>
+      <div class="admin__header-actions">
+        <button class="btn" id="toggle-admin">展开控制台</button>
+        <span class="status" id="admin-status">待操作</span>
+      </div>
+    </div>
+
+    <div class="admin__body" id="admin-body" hidden>
+      <div class="admin__grid">
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <p class="eyebrow">上架商品</p>
+              <h3>新建 / 更新商品</h3>
+            </div>
+            <button class="link" id="reset-product-form">重置</button>
+          </div>
+          <form class="form" id="product-form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="product-name">名称</label>
+                <input id="product-name" name="name" required placeholder="例如：轻盈雾面唇釉" />
+              </div>
+              <div class="field">
+                <label for="product-price">价格</label>
+                <input id="product-price" name="price" type="number" step="0.01" required />
+              </div>
+              <div class="field">
+                <label for="product-currency">币种</label>
+                <input id="product-currency" name="currency" placeholder="USD" value="USD" />
+              </div>
+              <div class="field">
+                <label for="product-rating">评分</label>
+                <input id="product-rating" name="rating" type="number" step="0.1" min="0" max="5" value="4.5" />
+              </div>
+              <div class="field">
+                <label for="product-tag">标签</label>
+                <input id="product-tag" name="tag" placeholder="品类 · 仓库" />
+              </div>
+              <div class="field">
+                <label for="product-image">图片链接</label>
+                <input id="product-image" name="image" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="field">
+              <label for="product-description">描述</label>
+              <textarea id="product-description" name="description" rows="2" placeholder="核心卖点、物流承诺等"></textarea>
+            </div>
+            <button class="btn btn--primary" type="submit">保存并上架</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <p class="eyebrow">商品清单</p>
+              <h3>当前上架</h3>
+            </div>
+            <span class="badge" id="product-count-badge">0 件</span>
+          </div>
+          <div class="table" id="admin-product-list"></div>
+        </div>
+      </div>
+
+      <div class="admin__grid">
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <p class="eyebrow">状态总览</p>
+              <h3>运营健康度</h3>
+            </div>
+            <button class="link" id="refresh-status">刷新</button>
+          </div>
+          <div class="status-grid" id="status-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <p class="eyebrow">账号管理</p>
+              <h3>注册 / 更新资料</h3>
+            </div>
+            <button class="link" id="reset-account-form">重置</button>
+          </div>
+          <form class="form" id="account-form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="account-name">姓名</label>
+                <input id="account-name" name="name" required placeholder="运营人" />
+              </div>
+              <div class="field">
+                <label for="account-email">邮箱</label>
+                <input id="account-email" name="email" type="email" required placeholder="owner@example.com" />
+              </div>
+              <div class="field">
+                <label for="account-role">角色</label>
+                <select id="account-role" name="role">
+                  <option value="owner">Owner</option>
+                  <option value="manager">Manager</option>
+                  <option value="operator">Operator</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="account-status">状态</label>
+                <select id="account-status" name="status">
+                  <option value="active">启用</option>
+                  <option value="review">待审核</option>
+                  <option value="disabled">停用</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="account-notes">备注</label>
+              <textarea id="account-notes" name="notes" rows="2" placeholder="权限说明、区域或店铺绑定"></textarea>
+            </div>
+            <button class="btn btn--primary" type="submit">保存账号</button>
+          </form>
+          <div class="table" id="account-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="checkout">
     <div class="checkout__details">
       <div>
